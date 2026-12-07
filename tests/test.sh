@@ -27,3 +27,96 @@ hello again!'
 actual=$(./minigrep hello tests/sample.txt)
 
 run_test "Basic searching" "$expected" "$actual"
+
+# Test 2: Line numbers
+expected='3: Say hello to the world.
+5: hello again!'
+
+actual=$(./minigrep -n hello tests/sample.txt)
+
+run_test "Line numbers" "$expected" "$actual"
+
+# Test 3: Count matches
+expected='2'
+
+actual=$(./minigrep -c hello tests/sample.txt)
+
+run_test "Count matches" "$expected" "$actual"
+
+
+# Test 4: List filename
+expected='tests/sample.txt'
+
+actual=$(./minigrep -l hello tests/sample.txt)
+
+run_test "List filename" "$expected" "$actual"
+
+# Test 5: Quiet mode (match found)
+actual=$(./minigrep -q hello tests/sample.txt)
+
+run_test "Quiet mode output" "" "$actual"
+
+# Test 6: Quiet mode returns 0 when a match is found
+if ./minigrep -q hello tests/sample.txt; then
+    echo "PASS: Quiet mode exit status (match found)"
+else
+    echo "FAIL: Quiet mode exit status (match found)"
+    exit 1
+fi
+
+# Test 7: Quiet mode returns 1 when no match is found
+if ./minigrep -q nonexistent tests/sample.txt; then
+    echo "FAIL: Quiet mode exit status (no match)"
+    exit 1
+else
+    echo "PASS: Quiet mode exit status (no match)"
+fi
+
+# Test 8: No matches
+expected=''
+actual=$(./minigrep nonexistent tests/sample.txt)
+
+run_test "No matches" "$expected" "$actual"
+
+# Test 9: Empty query
+if ./minigrep "" tests/sample.txt 2>/dev/null; then
+    echo "FAIL: Empty query"
+    exit 1
+else
+    echo "PASS: Empty query"
+fi
+
+# Test 10: Missing file
+if ./minigrep hello tests/nonexistent.txt 2>/dev/null; then
+    echo "FAIL: Missing file"
+    exit 1
+else
+    echo "PASS: Missing file"
+fi
+
+# Test 11: File without trailing newline
+expected='hello without newline'
+actual=$(./minigrep hello tests/no_newline.txt)
+
+run_test "Missing trailing newline" "$expected" "$actual"
+
+# Test 12: Combined flags (-nc)
+expected='2'
+
+actual=$(./minigrep -nc hello tests/sample.txt)
+
+run_test "Combined flags" "$expected" "$actual"
+
+# Test 13: List filename takes priority over count
+expected='tests/sample.txt'
+
+actual=$(./minigrep -lc hello tests/sample.txt)
+
+run_test "Flag precedence (-lc)" "$expected" "$actual"
+
+# Test 14: Quiet mode takes priority over other flags
+expected=''
+
+actual=$(./minigrep -nclq hello tests/sample.txt)
+
+run_test "Flag precedence (-nclq)" "$expected" "$actual"
