@@ -6,7 +6,10 @@ SRC = src/main.c src/search.c src/options.c
 $(TARGET): $(SRC)
 	$(CC) $(CFLAGS) -o $(TARGET) $(SRC)
 
+test: $(TARGET)
+	bash tests/test.sh
+
 clean:
 	rm -f $(TARGET)
 
-.PHONY: clean
+.PHONY: clean test
