@@ -42,7 +42,16 @@ int main(int argc, char *argv[]) {
         
         if (line_matches(line, query)) {
             match_count++;
-            if (!options.count_matches) {
+            if (options.quiet) {
+                fclose(file);
+                free(line);
+                return 0; // Exit immediately if quiet mode is enabled and a match is found
+            }
+            if (options.list_filename) {
+                printf("%s\n", filename);
+                break; // Exit after printing the filename if matches were found
+            }
+            if (!options.count_matches && !options.list_filename) {
                 if (options.show_line_numbers) {
                     printf("%zu: %s", line_number, line);
                 } else {
@@ -63,11 +72,15 @@ int main(int argc, char *argv[]) {
         return 1;
     }
     
-    if (options.count_matches) {
+    if (options.count_matches && !options.list_filename) {
             printf("%zu\n", match_count);
     }
 
     fclose(file);
     free(line);
+    if (options.quiet && match_count == 0) {
+        return 1; // Return 1 if quiet mode is enabled and no matches were found
+    }
     return 0;
+
 }
