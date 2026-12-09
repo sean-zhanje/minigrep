@@ -8,6 +8,9 @@ typedef struct {
     bool count_matches;
     bool list_filename;
     bool quiet;
+    bool ignore_case;
+    bool invert_match;
+    bool whole_word;
 } SearchOptions;
 
 

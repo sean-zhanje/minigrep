@@ -14,7 +14,7 @@ int main(int argc, char *argv[]) {
     }
 
     if (argc != query_index + 2) {
-        fprintf(stderr, "Usage: %s [-nclq] <query> <file>\n", argv[0]);
+        fprintf(stderr, "Usage: %s [-nclqiv] <query> <file>\n", argv[0]);
         return 1;
     }
 
@@ -39,28 +39,37 @@ int main(int argc, char *argv[]) {
 
     while ((line_length = getline(&line, &capacity, file)) != -1) {
         line_number++;
-        
-        if (line_matches(line, query)) {
-            match_count++;
-            if (options.quiet) {
-                fclose(file);
-                free(line);
-                return 0; // Exit immediately if quiet mode is enabled and a match is found
-            }
-            if (options.list_filename) {
-                printf("%s\n", filename);
-                break; // Exit after printing the filename if matches were found
-            }
-            if (!options.count_matches && !options.list_filename) {
-                if (options.show_line_numbers) {
-                    printf("%zu: %s", line_number, line);
-                } else {
-                    printf("%s", line);
-                }
 
-                if (line_length > 0 && line[line_length - 1] != '\n') {
-                    putchar('\n'); // Print a newline if the line doesn't end with one
-                }
+        bool matched = line_matches(line, query, options.ignore_case, options.whole_word);
+        if (options.invert_match) {
+            matched = !matched;
+        }
+        if (!matched) {
+            continue;
+        }
+
+        match_count++;
+
+        if (options.quiet) {
+            fclose(file);
+            free(line);
+            return 0; // match found, nothing to print
+        }
+
+        if (options.list_filename) {
+            printf("%s\n", filename);
+            break;
+        }
+
+        if (!options.count_matches) {
+            if (options.show_line_numbers) {
+                printf("%zu: %s", line_number, line);
+            } else {
+                printf("%s", line);
+            }
+
+            if (line_length > 0 && line[line_length - 1] != '\n') {
+                putchar('\n');
             }
         }
     }

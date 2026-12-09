@@ -124,6 +124,70 @@ actual=$(./minigrep -nclq hello tests/sample.txt)
 
 run_test "Flag precedence (-nclq)" "$expected" "$actual"
 
+# Test 15: Case-insensitive search (uppercase query)
+expected='Hello there!
+Say hello to the world.
+hello again!'
+
+actual=$(./minigrep -i HELLO tests/sample.txt)
+
+run_test "Case-insensitive search (uppercase)" "$expected" "$actual"
+
+# Test 16: Case-insensitive search (mixed-case query)
+actual=$(./minigrep -i HeLLo tests/sample.txt)
+
+run_test "Case-insensitive search (mixed case)" "$expected" "$actual"
+
+# Test 17: Case-insensitive search (no match)
+expected=''
+actual=$(./minigrep -i nonexistent tests/sample.txt)
+
+run_test "Case-insensitive search (no match)" "$expected" "$actual"
+
+# Test 18: Invert match
+expected=$(grep -v hello tests/sample.txt)
+actual=$(./minigrep -v hello tests/sample.txt)
+
+run_test "Invert match" "$expected" "$actual"
+
+# Test 19: Invert count
+expected=$(grep -vc hello tests/sample.txt)
+actual=$(./minigrep -vc hello tests/sample.txt)
+
+run_test "Invert count" "$expected" "$actual"
+
+# Test 20: Invert match with line numbers
+expected=$'1: Hello there!
+2: This is a C programming project.
+4: Nothing interesting here.'
+actual=$(./minigrep -vn hello tests/sample.txt)
+
+run_test "Invert match with line numbers" "$expected" "$actual"
+
+# Test 21: Invert + ignore case
+expected=$(grep -vi hello tests/sample.txt)
+actual=$(./minigrep -vi HELLO tests/sample.txt)
+
+run_test "Invert with ignore case" "$expected" "$actual"
+
+# Test 22: Whole word match
+expected=$(grep -w hello tests/sample.txt)
+actual=$(./minigrep -w hello tests/sample.txt)
+
+run_test "Whole word match" "$expected" "$actual"
+
+# Test 23: Whole word count
+expected=$(grep -wc hello tests/sample.txt)
+actual=$(./minigrep -wc hello tests/sample.txt)
+
+run_test "Whole word count" "$expected" "$actual"
+
+# Test 24: Whole word + ignore case
+expected=$(grep -wi hello tests/sample.txt)
+actual=$(./minigrep -wi HELLO tests/sample.txt)
+
+run_test "Whole word with ignore case" "$expected" "$actual"
+
 echo ""
 echo "Passed $passed/$total tests"
 

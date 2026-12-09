@@ -22,6 +22,15 @@ int parse_options(int argc, char *argv[], SearchOptions *options) {
                     case 'q':
                         options->quiet = true;
                         break;
+                    case 'i':
+                        options->ignore_case = true;
+                        break;
+                    case 'v':
+                        options->invert_match = true;
+                        break;
+                    case 'w':
+                        options->whole_word = true;
+                        break;
                     default:
                         fprintf(stderr, "Unknown option: -%c\n", argv[i][j]);
                         return -1;
