@@ -28,7 +28,7 @@ A lightweight command-line text search utility written in C, inspired by the Uni
 Clone the repository:
 
 ```bash
-git clone <your-repository-url>
+git clone git@github.com:sean-zhanje/minigrep.git
 cd minigrep
 ```
 
