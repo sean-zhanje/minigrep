@@ -1,22 +1,25 @@
-
 #!/bin/bash
 
-set -e
+passed=0
+total=0
 
 echo "Running minigrep tests..."
+echo ""
 
 run_test() {
     local description="$1"
     local expected="$2"
     local actual="$3"
 
+    total=$((total + 1))
+
     if [[ "$actual" == "$expected" ]]; then
-        echo "PASS: $description"
+        echo "✓ $description"
+        passed=$((passed + 1))
     else
-        echo "FAIL: $description"
-        echo "Expected: $expected"
-        echo "Actual:   $actual"
-        exit 1
+        echo "✗ $description"
+        echo "    Expected: $expected"
+        echo "    Actual:   $actual"
     fi
 }
 
@@ -43,7 +46,6 @@ actual=$(./minigrep -c hello tests/sample.txt)
 
 run_test "Count matches" "$expected" "$actual"
 
-
 # Test 4: List filename
 expected='tests/sample.txt'
 
@@ -58,19 +60,21 @@ run_test "Quiet mode output" "" "$actual"
 
 # Test 6: Quiet mode returns 0 when a match is found
 if ./minigrep -q hello tests/sample.txt; then
-    echo "PASS: Quiet mode exit status (match found)"
+    status='success'
 else
-    echo "FAIL: Quiet mode exit status (match found)"
-    exit 1
+    status='failure'
 fi
+
+run_test "Quiet mode exit status (match found)" "success" "$status"
 
 # Test 7: Quiet mode returns 1 when no match is found
 if ./minigrep -q nonexistent tests/sample.txt; then
-    echo "FAIL: Quiet mode exit status (no match)"
-    exit 1
+    status='failure'
 else
-    echo "PASS: Quiet mode exit status (no match)"
+    status='success'
 fi
+
+run_test "Quiet mode exit status (no match)" "success" "$status"
 
 # Test 8: No matches
 expected=''
@@ -80,19 +84,21 @@ run_test "No matches" "$expected" "$actual"
 
 # Test 9: Empty query
 if ./minigrep "" tests/sample.txt 2>/dev/null; then
-    echo "FAIL: Empty query"
-    exit 1
+    status='failure'
 else
-    echo "PASS: Empty query"
+    status='success'
 fi
+
+run_test "Empty query" "success" "$status"
 
 # Test 10: Missing file
 if ./minigrep hello tests/nonexistent.txt 2>/dev/null; then
-    echo "FAIL: Missing file"
-    exit 1
+    status='failure'
 else
-    echo "PASS: Missing file"
+    status='success'
 fi
+
+run_test "Missing file" "success" "$status"
 
 # Test 11: File without trailing newline
 expected='hello without newline'
@@ -102,21 +108,24 @@ run_test "Missing trailing newline" "$expected" "$actual"
 
 # Test 12: Combined flags (-nc)
 expected='2'
-
 actual=$(./minigrep -nc hello tests/sample.txt)
 
 run_test "Combined flags" "$expected" "$actual"
 
 # Test 13: List filename takes priority over count
 expected='tests/sample.txt'
-
 actual=$(./minigrep -lc hello tests/sample.txt)
 
 run_test "Flag precedence (-lc)" "$expected" "$actual"
 
 # Test 14: Quiet mode takes priority over other flags
 expected=''
-
 actual=$(./minigrep -nclq hello tests/sample.txt)
 
 run_test "Flag precedence (-nclq)" "$expected" "$actual"
+
+echo ""
+echo "Passed $passed/$total tests"
+
+# non-zero exit if anything failed
+[[ "$passed" -eq "$total" ]]
