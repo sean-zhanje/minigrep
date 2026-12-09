@@ -1,27 +1,34 @@
-# Minigrep
+# minigrep
 
 A lightweight command-line text search utility written in C, inspired by the Unix `grep` command.
 
+`minigrep` searches files for lines containing a specified query and supports several options for controlling how matches are displayed and interpreted.
+
 ## Features
 
-- Search for a query within a text file.
-- Display matching lines with their line numbers.
-- Handle empty queries.
-- Dynamically read lines of varying lengths using `getline()`.
-- Report file-opening and reading errors.
+- Basic text searching
+- `-n` — Display line numbers for matching lines.
+- `-c` — Count the number of matching lines.
+- `-l` — Display the filename if a match is found.
+- `-q` — Quiet mode; suppress output and return an appropriate exit status.
+- `-i` — Perform case-insensitive searches.
+- `-v` — Invert matching and display lines that do not match the query.
+- `-w` — Match whole words only.
+- Combined command-line flags (e.g. `-in`, `-wi`).
+- Handles files without a trailing newline.
 
 ## Requirements
 
-- GCC or another compatible C compiler.
-- GNU Make.
-- A POSIX-compatible environment.
+- GCC or another C compiler
+- GNU Make
+- Linux or a POSIX-compatible environment
 
 ## Installation
 
 Clone the repository:
 
 ```bash
-git clone git@github.com:sean-zhanje/minigrep.git
+git clone <your-repository-url>
 cd minigrep
 ```
 
@@ -34,35 +41,84 @@ make
 ## Usage
 
 ```bash
-./minigrep <query> <file>
+./minigrep [OPTIONS] <query> <file>
 ```
 
-### Example
+### Available options
 
-Given a file named `sample.txt`:
+| Option | Description |
+|---|---|
+| `-n` | Display line numbers |
+| `-c` | Count matching lines |
+| `-l` | Display the filename if a match is found |
+| `-q` | Quiet mode; suppress output |
+| `-i` | Ignore case when searching |
+| `-v` | Invert matching |
+| `-w` | Match whole words only |
 
-```text
-Hello there!
-This is a C programming project.
-Say hello to the world.
-Nothing interesting here.
-hello again!
-```
+Options can be combined.
 
-Run:
+## Examples
+
+Search for lines containing `hello`:
 
 ```bash
-./minigrep hello tests/sample.txt
+./minigrep hello sample.txt
 ```
 
-Output:
+Display matching lines with line numbers:
 
-```text
-3: Say hello to the world.
-5: hello again!
+```bash
+./minigrep -n hello sample.txt
 ```
 
-Searches are currently case-sensitive.
+Count matching lines:
+
+```bash
+./minigrep -c hello sample.txt
+```
+
+Search without considering letter case:
+
+```bash
+./minigrep -i HELLO sample.txt
+```
+
+Display lines that do not contain `hello`:
+
+```bash
+./minigrep -v hello sample.txt
+```
+
+Match whole words only:
+
+```bash
+./minigrep -w hello sample.txt
+```
+
+Combine options:
+
+```bash
+./minigrep -in hello sample.txt
+./minigrep -wi HELLO sample.txt
+./minigrep -vc hello sample.txt
+```
+
+## Running Tests
+
+Run the test suite using:
+
+```bash
+make test
+```
+
+The test suite checks basic searching, command-line options, combined flags, edge cases and file handling.
+
+To clean compiled binaries:
+
+```bash
+make clean
+```
 
 ## Project Structure
 
@@ -71,40 +127,37 @@ minigrep/
 ├── src/
 │   ├── main.c
 │   ├── search.c
-│   └── search.h
+│   ├── search.h
+│   ├── options.c
+│   └── options.h
 ├── tests/
-│   └── sample.txt
+│   ├── sample.txt
+│   ├── no_newline.txt
+│   └── test.sh
 ├── Makefile
 ├── .gitignore
 └── README.md
 ```
 
-## Building
+## Learning Goals
 
-The project uses a Makefile to compile the source files.
+This project is part of my journey learning systems programming in C. It focuses on:
 
-Compiler flags:
+- String manipulation and searching
+- Pointers and dynamic memory allocation
+- File handling and POSIX functions
+- Command-line argument parsing
+- Modular program design
+- Testing and debugging
 
-- `-std=c11` — use the C11 standard.
-- `-Wall -Wextra` — enable common compiler warnings.
-- `-Werror` — treat warnings as errors.
-- `-Wpedantic` — enforce stricter standard compliance.
-- `-g` — include debugging information.
-- `-D_POSIX_C_SOURCE=200809L` — expose POSIX.1-2008 functionality, including `getline()`.
+## Future Improvements
 
-## Roadmap
+- Support searching multiple files.
+- Add recursive directory searching.
+- Implement regular expression matching.
+- Add coloured search results.
+- Improve error handling and command-line validation.
 
-- [x] Basic file searching.
-- [x] Display matching line numbers.
-- [x] Handle file and input errors.
-- [ ] Add command-line flags (`-n`, `-c`, `-l`, `-q`).
-- [ ] Implement case-insensitive searching.
-- [ ] Implement inverted matching.
-- [ ] Support searching multiple files.
-- [ ] Add regular expression support.
-- [ ] Add recursive directory searching.
-- [ ] Improve automated testing.
+---
 
-## License
-
-No license has been added yet.
+**Built with C.**
